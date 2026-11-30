@@ -26,6 +26,14 @@ checkout() {
 }
 checkout https://github.com/AdaptiveCpp/AdaptiveCpp.git 96c7d17a9d029a5660ac06d7519b3763e9823ab6 "$work/acpp"
 checkout https://github.com/apple/metal-cpp.git 8cdde68ae36a636c84cbb48ebcbc8f3b60251ea0 "$work/metal-cpp"
+# Patches to that AdaptiveCpp revision (each file says why); skipped when a reused work directory
+# already has them.
+for patch in "$(cd "$(dirname "$0")/.." && pwd)"/patches/adaptivecpp-*.patch; do
+    [[ -e "$patch" ]] || continue
+    if ! git -C "$work/acpp" apply --reverse --check "$patch" 2> /dev/null; then
+        git -C "$work/acpp" apply "$patch"
+    fi
+done
 cmake -S "$work/acpp" -B "$work/build" -G Ninja -DCMAKE_BUILD_TYPE=Release \
     "-DCMAKE_INSTALL_PREFIX=$work/install" "-DCMAKE_OSX_SYSROOT=$(xcrun --show-sdk-path)" \
     "-DCMAKE_C_COMPILER=$llvm/bin/clang" "-DCMAKE_CXX_COMPILER=$llvm/bin/clang++" \
